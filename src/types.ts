@@ -1,0 +1,23 @@
+export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN'
+export type UserStatus = 'ACTIVE' | 'BLOCKED' | 'INACTIVE'
+export interface User { id: string; firstName: string; lastName: string; email: string; phoneNumber?: string; profilePhotoUrl?: string; role: Role; status: UserStatus }
+export interface AuthResponse { accessToken: string; tokenType: string; expiresIn: number; user: User }
+export interface Page<T> { content: T[]; page: number; size: number; totalElements: number; totalPages: number; first: boolean; last: boolean }
+export type CourseStatus = 'DRAFT' | 'PENDING_APPROVAL' | 'PUBLISHED' | 'REJECTED' | 'ARCHIVED'
+export type CurriculumMode = 'MODULES' | 'DIRECT_LESSONS'
+export interface TeacherSummary { id?: string; firstName?: string; lastName?: string; name?: string; professionalTitle?: string }
+export interface Course { id: string; title: string; slug: string; shortDescription: string; description?: string; coverImageUrl?: string; price: number; currency: string; durationHours?: number; prerequisites?: string; learningOutcomes?: string; teacher?: TeacherSummary; curriculumMode: CurriculumMode; status?: CourseStatus }
+export interface LessonSummary { id: string; title: string; description?: string; position: number; moduleId?: string }
+export interface Lesson extends LessonSummary { courseId: string; youtubeVideoId: string; videoDurationSeconds?: number; resources?: Resource[] }
+export interface Module { id: string; title: string; description?: string; position: number; lessons?: LessonSummary[] }
+export interface Resource { id: string; name: string; description?: string; fileName?: string; mimeType?: string; fileSizeBytes?: number }
+export type EnrollmentStatus = 'PENDING_PAYMENT' | 'UNDER_REVIEW' | 'ACTIVE' | 'REJECTED' | 'REVOKED'
+export interface Enrollment { id: string; course?: Course; courseId?: string; courseTitle?: string; student?: User; status: EnrollmentStatus; source: 'PAYMENT' | 'ADMIN'; agreedPrice: number; enrolledAt: string; activatedAt?: string }
+export interface LearningProgress { enrollmentId: string; courseId: string; completedLessonIds: string[]; completedLessons: number; totalLessons: number; progressPercent: number }
+export interface Payment { id: string; enrollmentId: string; amount: number; currency: string; method: 'MPESA' | 'EMOLA'; transactionReference: string; status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED'; submittedAt: string; reviewedAt?: string; rejectionReason?: string }
+export interface BlogPost { id: string; title: string; slug: string; excerpt: string; content: string; coverImageUrl?: string; authorId?: string; authorName?: string; publishedAt?: string; status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED' | string }
+export interface CourseStudent { enrollmentId: string; studentId: string; firstName: string; lastName: string; email: string; enrolledAt: string; status: EnrollmentStatus }
+export interface Comment { id: string; author: { firstName?: string; lastName?: string; name?: string }; content: string; createdAt: string }
+export interface Question { id: string; lessonId: string; student: User; content: string; status: 'OPEN' | 'ANSWERED' | 'CLOSED'; replies: Reply[]; createdAt: string }
+export interface Reply { id: string; author: User; content: string; createdAt: string }
+export interface AuditLog { id: string; actorId: string; action: string; entityType: string; entityId: string; details: Record<string, unknown>; createdAt: string }
