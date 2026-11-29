@@ -533,27 +533,27 @@ body{position:relative;isolation:isolate}#root{position:relative;z-index:1}.intr
 @media(max-width:740px){
   .lesson-sidebar{display:none}
   .lesson-main{grid-column:1/-1}
-  .mobile-video-playlist{display:block;margin-top:28px;overflow:hidden;border:1px solid #3c3748;border-radius:9px;background:#282632;color:#f6f4fa}
-  .mobile-playlist-heading{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#25232f;border-bottom:1px solid #3a3744;color:#a9a4b5;font-size:10px;font-weight:700;letter-spacing:.09em}
-  .mobile-playlist-heading strong{color:#d8d3e1;font-size:11px;letter-spacing:0}
-  .mobile-playlist-module{border-bottom:1px solid #3d3947}
+  .mobile-video-playlist{display:block;margin-top:28px;overflow:hidden;border:1px solid #183b5a;border-radius:9px;background:#040b22;color:#eaf3ff}
+  .mobile-playlist-heading{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#07163a;border-bottom:1px solid #183b5a;color:#92abc8;font-size:10px;font-weight:700;letter-spacing:.09em}
+  .mobile-playlist-heading strong{color:#dceafb;font-size:11px;letter-spacing:0}
+  .mobile-playlist-module{border-bottom:1px solid #183b5a}
   .mobile-playlist-module:last-child{border-bottom:0}
-  .mobile-playlist-module-toggle{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px;padding:17px 16px 14px;border:0;background:#292732;color:#fff;text-align:left;cursor:pointer}
+  .mobile-playlist-module-toggle{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px;padding:17px 16px 14px;border:0;background:#040b22;color:#f4f8ff;text-align:left;cursor:pointer}
   .mobile-playlist-module-title{font-size:16px;font-weight:700;line-height:1.35}
-  .mobile-playlist-module-toggle>svg{color:#c9c5d1;transition:transform .18s ease}
+  .mobile-playlist-module-toggle>svg{color:#92abc8;transition:transform .18s ease}
   .mobile-playlist-module-toggle>svg.is-collapsed{transform:rotate(-90deg)}
   .mobile-playlist-progress{grid-column:1/-1;display:flex;align-items:center;gap:10px}
-  .mobile-playlist-progress>span{height:3px;flex:1;overflow:hidden;background:#1e1c26}
-  .mobile-playlist-progress i{display:block;height:100%;background:#a56bff;transition:width .2s ease}
-  .mobile-playlist-progress small{min-width:22px;color:#d3cde0;font-size:10px;text-align:right}
-  .mobile-playlist-lessons{background:#373341}
-  .mobile-playlist-lesson{display:grid;width:100%;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:12px;padding:14px 16px;border:0;border-top:1px solid #4b4656;background:transparent;color:#f4f1f8;text-align:left;cursor:pointer}
+  .mobile-playlist-progress>span{height:3px;flex:1;overflow:hidden;background:#183b5a}
+  .mobile-playlist-progress i{display:block;height:100%;background:#10a8cf;transition:width .2s ease}
+  .mobile-playlist-progress small{min-width:22px;color:#b4c9df;font-size:10px;text-align:right}
+  .mobile-playlist-lessons{background:#07163a}
+  .mobile-playlist-lesson{display:grid;width:100%;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:12px;padding:14px 16px;border:0;border-top:1px solid #183b5a;background:transparent;color:#e5f0fb;text-align:left;cursor:pointer}
   .mobile-playlist-lesson:first-child{border-top:0}
-  .mobile-playlist-status{display:flex;align-items:center;justify-content:center;min-height:22px;color:#8d879e}
+  .mobile-playlist-status{display:flex;align-items:center;justify-content:center;min-height:22px;color:#92abc8}
   .mobile-playlist-lesson-title{font-size:15px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
-  .mobile-playlist-lesson.active{color:#b787ff}
-  .mobile-playlist-lesson.active .mobile-playlist-status{color:#a56bff}
-  .mobile-playlist-lesson.completed:not(.active) .mobile-playlist-status{color:#a09aaf}
+  .mobile-playlist-lesson.active{color:#51d1ef}
+  .mobile-playlist-lesson.active .mobile-playlist-status{color:#10a8cf}
+  .mobile-playlist-lesson.completed:not(.active) .mobile-playlist-status{color:#b4c9df}
   .mobile-playlist-extra-title{cursor:default}
-  .mobile-playlist-module-toggle:focus-visible,.mobile-playlist-lesson:focus-visible{outline:2px solid #a56bff;outline-offset:-2px}
+  .mobile-playlist-module-toggle:focus-visible,.mobile-playlist-lesson:focus-visible{outline:2px solid #35c4ed;outline-offset:-2px}
 }
