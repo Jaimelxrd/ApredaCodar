@@ -57,6 +57,16 @@ export const errorMessage = (error: unknown) => {
   return 'Ocorreu um erro inesperado.'
 }
 
+export const normalizeStorageDownloadUrl = (value: string) => {
+  try {
+    const url = new URL(value, window.location.origin)
+    if (url.pathname.startsWith('/object/sign/')) url.pathname = `/storage/v1${url.pathname}`
+    return url.toString()
+  } catch {
+    return value
+  }
+}
+
 export const pageParams = (page = 0, size = 12) => ({ page, size })
 export const uploadFile = async (url: string, file: File, params?: Record<string, string>) => {
   const form = new FormData(); form.append('file', file)

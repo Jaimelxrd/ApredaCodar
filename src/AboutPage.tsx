@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Check, Code2, Database, Globe2, GraduationCap, Lightbulb, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ScrollReveal from './ScrollReveal'
 
 const pillars = [
   { title: 'Missão', icon: <GraduationCap/>, text: 'Democratizar o acesso à educação tecnológica com formação de qualidade, prática e acompanhamento.' },
@@ -24,7 +25,7 @@ const learningSteps = [
 const image = (id: string, width = 1000) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`
 
 export default function AboutPage() {
-  return <div className="about-v3">
+  return <ScrollReveal className="about-v3 about-scroll-reveal" selector=".about-v3-hero-copy,.about-v3-hero-image,.about-v3-who .about-v3-photo,.about-v3-who .about-v3-copy,.about-v3-section-head,.about-v3-pillar-grid article,.about-v3-area-grid article,.about-v3-learning-grid>*,.about-v3-community-grid>*,.about-v3-cta-content">
     <section className="about-v3-hero">
       <div className="container about-v3-hero-grid">
         <div className="about-v3-hero-copy"><span className="about-v3-eyebrow">SOBRE O APRENDA A CODAR</span><h1>Aprender tecnologia.<br/><em>Construir o futuro.</em></h1><p>Formação tecnológica acessível e prática para transformar conhecimento em competências e ideias em soluções reais.</p><Link className="button button-lime" to="/cursos">Explorar cursos <ArrowRight size={16}/></Link></div>
@@ -46,5 +47,5 @@ export default function AboutPage() {
     <section className="about-v3-community"><div className="container about-v3-community-grid"><figure><img src={image('photo-1523240795612-9a054b0db644', 900)} alt="Estudantes a colaborar e partilhar ideias"/></figure><div><span className="section-kicker">COMUNIDADE E APRENDIZAGEM CONTÍNUA</span><h2>Aprender também é <em>crescer em conjunto.</em></h2><p>Queremos construir uma comunidade onde estudantes, professores e entusiastas possam partilhar conhecimentos, experiências, ideias e oportunidades.</p><p>No blog, publicamos conteúdos sobre tecnologia, programação, educação e desenvolvimento profissional. Continuamos comprometidos em melhorar os cursos, a experiência de aprendizagem e os serviços da plataforma.</p><div className="about-v3-community-tags"><span><Users size={14}/> PARTILHA</span><span><Check size={14}/> EVOLUÇÃO CONTÍNUA</span></div></div></div></section>
 
     <section className="about-v3-cta"><img src="https://admin.mycoloradolawfirm.com/assets/0bbbe553-50a5-448f-a872-06857dd3f134?height=1962&width=3000" alt="" aria-hidden="true"/><div className="about-v3-cta-overlay"/><div className="container about-v3-cta-content"><span>APRENDA A CODAR</span><h2>O teu futuro na tecnologia<br/>começa <em>aqui.</em></h2><Link className="button button-lime" to="/cursos">Explorar cursos <ArrowRight size={16}/></Link></div></section>
-  </div>
+  </ScrollReveal>
 }
