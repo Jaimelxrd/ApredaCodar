@@ -108,7 +108,6 @@ function CourseProgress({ enrollmentId }: { enrollmentId: string }) { const q = 
 function EnrolledCourse({ enrollment }: { enrollment: Enrollment }) { const course = enrollment.course; const courseId = course?.id || enrollment.courseId; const title = course?.title || enrollment.courseTitle || 'Curso inscrito'; return <div className="student-course">{course ? <CourseCard course={course}/> : <article className="course-card"><div className="course-card-body"><div className="course-meta"><span><GraduationCap size={14}/> Inscri&ccedil;&atilde;o ativa</span></div><h3>{title}</h3>{!enrollment.courseTitle && <p>A API n&atilde;o devolveu os dados deste curso.</p>}</div></article>}{courseId && <CourseProgress enrollmentId={enrollment.id}/>}{courseId ? <Link className="button button-primary learn-link" to={`/estudante/cursos/${courseId}/aprender`}>Continuar a aprender <ArrowRight size={15}/></Link> : <Notice tone="info">A inscri&ccedil;&atilde;o n&atilde;o inclui o identificador do curso. Contacte o suporte.</Notice>}</div> }
 function ExploreCourseCard({ course, enrollment }: { course: Course; enrollment?: Enrollment }) {
   const statusText: Partial<Record<Enrollment['status'], string>> = {
-    ACTIVE: 'Inscri&ccedil;&atilde;o ativa. J&aacute; pode aceder &agrave;s aulas.',
     PENDING_PAYMENT: 'Inscri&ccedil;&atilde;o criada. Envie o comprovativo para valida&ccedil;&atilde;o.',
     UNDER_REVIEW: 'Pagamento submetido. Aguarda valida&ccedil;&atilde;o.',
     REVOKED: 'Esta inscri&ccedil;&atilde;o foi revogada.'
@@ -121,7 +120,7 @@ function ExploreCourseCard({ course, enrollment }: { course: Course; enrollment?
 
   return <div className="student-course">
     <CourseCard course={course}/>
-    {enrollment && enrollment.status !== 'REJECTED' && <div className="enrollment-course-status"><Badge status={enrollment.status}/><p>{statusText[enrollment.status] || 'J&aacute; tem uma inscri&ccedil;&atilde;o neste curso.'}</p></div>}
+    {enrollment && enrollment.status !== 'ACTIVE' && enrollment.status !== 'REJECTED' && <div className="enrollment-course-status"><Badge status={enrollment.status}/><p>{statusText[enrollment.status] || 'J&aacute; tem uma inscri&ccedil;&atilde;o neste curso.'}</p></div>}
     <Link className="button button-primary learn-link" to={action.to}>{action.label} <ArrowRight size={15}/></Link>
   </div>
 }
