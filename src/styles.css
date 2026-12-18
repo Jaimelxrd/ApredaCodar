@@ -533,7 +533,14 @@ body{position:relative;isolation:isolate}#root{position:relative;z-index:1}.intr
 @media(prefers-reduced-motion:reduce){.curriculum-module-toggle svg,.lesson-module-toggle>svg{transition:none}}
 
 .mobile-video-playlist{display:none}
+@media(min-width:741px){
+  .lesson-sidebar-toggle{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid #183b5a;border-radius:5px;background:#07163a;color:#a9c0da;cursor:pointer}
+  .lesson-sidebar-toggle:hover{background:#0a2850;color:#51d1ef}
+  .learning-layout.lesson-sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+  .learning-layout.lesson-sidebar-collapsed>.lesson-sidebar{display:none}
+}
 @media(max-width:740px){
+  .lesson-sidebar-toggle{display:none}
   .lesson-sidebar{display:none}
   .lesson-main{grid-column:1/-1}
   .mobile-video-playlist{display:block;margin-top:28px;overflow:hidden;border:1px solid #183b5a;border-radius:9px;background:#040b22;color:#eaf3ff}
