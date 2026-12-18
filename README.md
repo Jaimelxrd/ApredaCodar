@@ -5,14 +5,14 @@ React, TypeScript and Vite application for the Aprenda a Codar online course pla
 ## Local development
 
 1. Install Node.js 20.19+ or 22.12+.
-2. Copy `.env.example` to `.env.local` and set `VITE_API_URL`.
-3. Run `npm install` and `npm run dev`.
+2. Install the dependencies with `npm install`.
+3. Start the local frontend with `npm run dev`.
 
-The local frontend starts at `http://localhost:3000`. For local development, `VITE_API_URL=/api/v1` sends API traffic through the Vite proxy to `https://aprendaacodar.onrender.com`; this keeps the HttpOnly refresh cookie on the frontend origin and avoids third-party cookie blocking. Restart Vite after changing environment variables.
+The local frontend starts at `http://localhost:3000`. API requests use the same-origin path `/api/v1`; Vite proxies them to `https://aprendaacodar.onrender.com`. This keeps the HttpOnly refresh cookie on the frontend origin.
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-Use the Vite preset, `npm run build`, output directory `dist`, and set `VITE_API_URL=https://aprendaacodar.onrender.com/api/v1` in Cloudflare Pages. `public/_redirects` enables React Router SPA fallback.
+`wrangler.jsonc` configures the Worker to serve the Vite build from `dist` and proxy `/api/v1/*` to the backend. Deploy the existing Worker (`aprendacodar`) with `npm run deploy:cloudflare`. Keep the frontend API base URL as `/api/v1`; do not set it to the Render URL in the Cloudflare build environment. The Worker proxies refresh cookies on the frontend origin, so the browser can keep using the backend's `HttpOnly; Secure; SameSite=Strict` cookie.
 
 ## API integration notes
 

@@ -1,7 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { AuthResponse } from '../types'
 
-export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1', withCredentials: true, headers: { 'Content-Type': 'application/json' } })
+export const api = axios.create({ baseURL: '/api/v1', withCredentials: true, headers: { 'Content-Type': 'application/json' } })
 let accessToken: string | null = null
 let onSessionExpired: (() => void) | null = null
 export const setAccessToken = (token: string | null) => { accessToken = token }
