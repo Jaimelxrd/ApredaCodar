@@ -36,6 +36,9 @@ export const refreshSession = () => {
 }
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    config.headers.delete('Content-Type')
+  }
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`
   return config
 })
@@ -70,6 +73,6 @@ export const normalizeStorageDownloadUrl = (value: string) => {
 export const pageParams = (page = 0, size = 12) => ({ page, size })
 export const uploadFile = async (url: string, file: File, params?: Record<string, string>) => {
   const form = new FormData(); form.append('file', file)
-  const { data } = await api.post(url, form, { params, headers: { 'Content-Type': 'multipart/form-data' } })
+  const { data } = await api.post(url, form, { params })
   return data as { fileKey: string; url: string | null }
 }

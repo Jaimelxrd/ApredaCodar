@@ -35,7 +35,7 @@ export const courseService = {
   deleteLesson: (id: string) => api.delete(`/lessons/${id}`),
   reorderLesson: (id: string, position: number) => api.patch(`/lessons/${id}/reorder`, { position }),
   courseCover: (id: string, file: File) => uploadFile('/uploads/course-cover', file, { courseId: id }),
-  lessonResource: (id: string, name: string, file: File) => { const form = new FormData(); form.append('name', name); form.append('file', file); return api.post(`/lessons/${id}/resources`, form, { headers: { 'Content-Type': 'multipart/form-data' } }) },
+  lessonResource: (id: string, name: string, file: File) => { const form = new FormData(); form.append('name', name); form.append('file', file); return api.post(`/lessons/${id}/resources`, form) },
   adminList: async (page = 0) => (await api.get<Page<Course>>('/admin/courses', { params: pageParams(page) })).data,
   adminDetail: async (id: string) => (await api.get<Course>(`/admin/courses/${id}`)).data,
   adminUpdate: async (id: string, body: Record<string, unknown>) => (await api.put<Course>(`/admin/courses/${id}`, body)).data,
