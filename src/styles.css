@@ -628,3 +628,6 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 .ebook-image-container{padding:0;align-items:stretch;overflow:hidden}
 .ebook-cover-image{display:block;width:100%;height:100%;object-fit:cover}
 .ebook-admin-cover{display:block;width:120px;height:160px;margin:12px 0;border-radius:8px;object-fit:cover}
+.course-detail-hero .detail-cover{width:280px;height:400px;max-width:100%;justify-self:center;overflow:hidden;border-radius:12px}
+.course-detail-hero .detail-cover .ebook-cover-image{object-fit:contain}
+@media(max-width:740px){.course-detail-hero .detail-cover{width:220px;height:314px}}
