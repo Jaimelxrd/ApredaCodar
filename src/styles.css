@@ -625,3 +625,6 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 .admin-comment-confirm{margin-top:12px;padding:12px;border:1px solid #7e3942;border-radius:6px;background:#2a1524;color:#f6dfe2;font-size:11px}
 .admin-comment-confirm .notice{margin:8px 0}
 @media(max-width:600px){.admin-comment-card{padding:11px}.admin-comment-head{gap:7px}.admin-comment-card>p{font-size:11px}}
+.ebook-image-container{padding:0;align-items:stretch;overflow:hidden}
+.ebook-cover-image{display:block;width:100%;height:100%;object-fit:cover}
+.ebook-admin-cover{display:block;width:120px;height:160px;margin:12px 0;border-radius:8px;object-fit:cover}
