@@ -12,7 +12,7 @@ export interface Lesson extends LessonSummary { courseId: string; youtubeVideoId
 export interface Module { id: string; title: string; description?: string; position: number; lessons?: LessonSummary[] }
 export interface Resource { id: string; name: string; description?: string; fileName?: string; mimeType?: string; fileSizeBytes?: number }
 export type EnrollmentStatus = 'PENDING_PAYMENT' | 'UNDER_REVIEW' | 'ACTIVE' | 'REJECTED' | 'REVOKED'
-export interface Enrollment { id: string; course?: Course; courseId?: string; courseTitle?: string; student?: User; status: EnrollmentStatus; source: 'PAYMENT' | 'ADMIN'; agreedPrice: number; enrolledAt: string; activatedAt?: string }
+export interface Enrollment { id: string; course?: Course; courseId?: string; courseTitle?: string; student?: User; status: EnrollmentStatus; source: 'PAYMENT' | 'ADMIN' | 'FREE'; agreedPrice: number; enrolledAt: string; activatedAt?: string }
 export interface LearningProgress { enrollmentId: string; courseId: string; completedLessonIds: string[]; completedLessons: number; totalLessons: number; progressPercent: number }
 export interface Payment { id: string; enrollmentId: string; amount: number; currency: string; method: 'MPESA' | 'EMOLA'; transactionReference: string; status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED'; submittedAt: string; reviewedAt?: string; rejectionReason?: string }
 export interface BlogPost { id: string; title: string; slug: string; excerpt: string; content: string; coverImageUrl?: string; authorId?: string; authorName?: string; publishedAt?: string; status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED' | string }
