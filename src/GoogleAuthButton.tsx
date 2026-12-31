@@ -33,7 +33,7 @@ function loadGoogleIdentity() {
   return googleScriptPromise!
 }
 
-export default function GoogleAuthButton({ disabled = false, onCredential }: { disabled?: boolean; onCredential: (credential: string) => void }) {
+export default function GoogleAuthButton({ disabled = false, busy = false, onCredential }: { disabled?: boolean; busy?: boolean; onCredential: (credential: string) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const callback = useRef(onCredential)
   const [error, setError] = useState('')
@@ -90,9 +90,9 @@ export default function GoogleAuthButton({ disabled = false, onCredential }: { d
 
   if (!configurationLoaded) return <p className="google-auth-config" role="status">A carregar acesso com Google...</p>
   if (!clientId) return <p className="google-auth-config" role="status">Configure VITE_GOOGLE_CLIENT_ID para ativar o acesso com Google.</p>
-  return <div className={`google-auth${disabled ? ' google-auth-disabled' : ''}`} aria-busy={disabled}>
+  return <div className={`google-auth${disabled || busy ? ' google-auth-disabled' : ''}`} aria-busy={busy}>
     <div ref={host}/>
-    {disabled && <span className="google-auth-busy">A autenticar...</span>}
+    {busy && <span className="google-auth-busy">A autenticar...</span>}
     {error && <p className="google-auth-error" role="alert">{error}</p>}
   </div>
 }
