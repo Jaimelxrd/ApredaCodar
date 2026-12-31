@@ -18,8 +18,8 @@ export interface Payment { id: string; enrollmentId: string; amount: number; cur
 export interface BlogPost { id: string; title: string; slug: string; excerpt: string; content: string; coverImageUrl?: string; authorId?: string; authorName?: string; publishedAt?: string; status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED' | string }
 export interface CourseStudent { enrollmentId: string; studentId: string; firstName: string; lastName: string; email: string; enrolledAt: string; status: EnrollmentStatus }
 export interface Comment { id: string; authorId?: string; authorName?: string; author?: { firstName?: string; lastName?: string; name?: string }; content: string; createdAt: string; status?: 'VISIBLE' | 'HIDDEN' | string }
-export interface Question { id: string; lessonId: string; student: User; content: string; status: 'OPEN' | 'ANSWERED' | 'CLOSED'; replies: Reply[]; createdAt: string }
-export interface Reply { id: string; author: User; content: string; createdAt: string }
+export interface Question { id: string; lessonId: string; studentId: string; studentName: string; content: string; status: 'OPEN' | 'ANSWERED' | 'CLOSED'; replies: Reply[]; createdAt: string }
+export interface Reply { id: string; authorId: string; authorName: string; content: string; createdAt: string }
 export interface AuditLog { id: string; actorId: string; action: string; entityType: string; entityId: string; details: Record<string, unknown>; createdAt: string }
 
 export interface UserNotification { id: string; type: string; title: string; message: string; link?: string; createdAt: string; readAt?: string }
