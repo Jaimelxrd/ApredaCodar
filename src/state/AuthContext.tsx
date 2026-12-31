@@ -3,7 +3,7 @@ import { refreshSession, setAccessToken, setSessionExpiredHandler, setSessionHin
 import { authService } from '../services/services'
 import type { AuthResponse, User } from '../types'
 
-interface AuthState { user: User | null; loading: boolean; login: (body: { email: string; password: string }) => Promise<User>; register: (body: Record<string, unknown>) => Promise<User>; logout: () => Promise<void>; refreshUser: () => Promise<void> }
+interface AuthState { user: User | null; loading: boolean; login: (body: { email: string; password: string }) => Promise<User>; googleLogin: (credential: string) => Promise<User>; verifyEmail: (body: { email: string; code: string }) => Promise<User>; register: (body: Record<string, unknown>) => Promise<void>; logout: () => Promise<void>; refreshUser: () => Promise<void> }
 const Context = createContext<AuthState | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null); const [loading, setLoading] = useState(true)
@@ -18,7 +18,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [apply, clear])
   const value = useMemo<AuthState>(() => ({ user, loading,
     login: async body => apply(await authService.login(body)),
-    register: async body => apply(await authService.register(body)),
+    googleLogin: async credential => apply(await authService.googleLogin(credential)),
+    verifyEmail: async body => apply(await authService.verifyEmail(body)),
+    register: async body => { await authService.register(body) },
     logout: async () => { try { await authService.logout() } finally { clear() } },
     refreshUser: async () => { const data = await authService.me(); setUser(data) },
   }), [user, loading, apply, clear])

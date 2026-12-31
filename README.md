@@ -16,6 +16,9 @@ The local frontend starts at `http://localhost:3000`. API requests use the same-
 
 ## API integration notes
 
+Google login and registration setup is documented in [GOOGLE_AUTH_SETUP.md](./GOOGLE_AUTH_SETUP.md).
+Email-code verification and SMTP setup are documented in [EMAIL_VERIFICATION_SETUP.md](./EMAIL_VERIFICATION_SETUP.md).
+
 The access token stays in memory. The HttpOnly refresh cookie is sent with credentialed requests; simultaneous 401 responses share one refresh request. HTTP services are in `src/services` and API types are in `src/types.ts`.
 
 The frontend implements the public catalog, course details, blog and comments, registration and login, student learning and payments, teacher course/content workflows, and the documented administration endpoints. The admin permissions screen uses enrollment grant and revoke endpoints. Teacher and admin course detail routes are available alongside edit and curriculum views. Administrative screens also cover dashboard activity, institution settings, global questions, teacher profiles and lifecycle actions, and signed payment proof links.

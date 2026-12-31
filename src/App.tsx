@@ -7,6 +7,7 @@ import { adminService, authService, blogService, courseService, enrollmentServic
 import { api, errorMessage, normalizeStorageDownloadUrl } from './services/api'
 import CookieNotice from './CookieNotice'
 import ScrollReveal from './ScrollReveal'
+import GoogleAuthButton from './GoogleAuthButton'
 import type { BlogPost, Comment, Course, Enrollment, Module, Page, Payment, Question, User } from './types'
 import AboutPage from './AboutPage'
 const ContactPage = lazy(() => import('./ContactPage'))
@@ -65,9 +66,92 @@ function CommentRow({ comment }: { comment: Comment }) { const name = comment.au
 function StaticPage({ kind }: { kind: string }) { if (kind === 'sobre') return <AboutPage/>; if (kind === 'contactos') return <Suspense fallback={<div className="container page-space"><Loading label="A carregar contactos..."/></div>}><ContactPage/></Suspense>; if (kind === 'termos') return <Suspense fallback={<div className="container page-space"><Loading label="A carregar termos..."/></div>}><TermsPage/></Suspense>; if (kind === 'privacidade') return <Suspense fallback={<div className="container page-space"><Loading label="A carregar politica..."/></div>}><PrivacyPage/></Suspense>; const data: Record<string, string[]> = { sobre: ['Sobre n&oacute;s', 'Tecnologia acess&iacute;vel. Compet&ecirc;ncias para o mundo real.', 'O Aprenda a Codar torna a aprendizagem tecnol&oacute;gica mais pr&oacute;xima e pr&aacute;tica. Acreditamos que cada pessoa pode construir novas possibilidades quando tem acesso a conhecimento e oportunidades para o aplicar.'], contactos: ['Contactos', 'Estamos aqui para ajudar.', 'Para d&uacute;vidas sobre inscri&ccedil;&otilde;es ou pagamentos, contacte a equipa Aprenda a Codar e indique o e-mail associado &agrave; sua conta e o nome do curso.'], privacidade: ['Pol&iacute;tica de privacidade', 'A sua confian&ccedil;a tamb&eacute;m faz parte da aprendizagem.', 'Os seus dados s&atilde;o utilizados para gerir a conta, as inscri&ccedil;&otilde;es e o acesso aos cursos. Os comprovativos de pagamento s&atilde;o tratados em &aacute;rea restrita.'], termos: ['Termos de utiliza&ccedil;&atilde;o', 'Aprender com clareza e respeito.', 'Forne&ccedil;a informa&ccedil;&otilde;es corretas, mantenha a seguran&ccedil;a da conta e respeite os conte&uacute;dos. O acesso aos cursos depende da autoriza&ccedil;&atilde;o registada na plataforma.'] }; const d = data[kind] || data.sobre; return <div className="page-wrap"><div className="container static-page"><span className="section-kicker">APRENDA A CODAR</span><h1 dangerouslySetInnerHTML={{ __html: d[0] }}/><h2 dangerouslySetInnerHTML={{ __html: d[1] }}/><p dangerouslySetInnerHTML={{ __html: d[2] }}/></div></div> }
 
 function AuthLayout() { return <div className="auth-shell"><aside className="auth-aside"><Brand light/><div className="auth-aside-copy"><span className="section-kicker kicker-light">O SEU FUTURO COME&Ccedil;A AQUI</span><h2>Conhecimento<br/>para criar<br/><em>possibilidades.</em></h2><p>Aprenda compet&ecirc;ncias pr&aacute;ticas e d&ecirc; o pr&oacute;ximo passo na sua jornada tecnol&oacute;gica.</p></div><span className="auth-aside-foot">APRENDA HOJE. CONSTRUA O AMANH&Atilde;.</span></aside><main className="auth-main"><Outlet/></main></div> }
-function Login() { const { login } = useAuth(); const nav = useNavigate(); const loc = useLocation(); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const submit = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setError(''); try { const u = await login({ email, password }); nav((loc.state as { from?: string } | null)?.from || home(u.role), { replace: true }) } catch (err) { setError(errorMessage(err)) } finally { setBusy(false) } }; return <AuthCard kicker="BEM-VINDO DE VOLTA" title="Continue a sua jornada." description="Entre na sua conta para aceder &agrave; plataforma.">{error && <Notice>{error}</Notice>}<form className="form-stack" onSubmit={submit}><label>E-mail<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required/></label><label>Palavra-passe<PasswordInput autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required/></label><div className="form-between"><Link to="/recuperar-password">Esqueceu a palavra-passe?</Link></div><Button disabled={busy}>{busy ? 'A entrar...' : 'Entrar na conta'} <ArrowRight size={15}/></Button></form><div className="auth-switch">Ainda n&atilde;o tem conta? <Link to="/registar" state={loc.state}>Criar conta gratuita</Link></div></AuthCard> }
+function Login() {
+  const { login, googleLogin } = useAuth()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const destination = (loc.state as { from?: string } | null)?.from
+  const handleGoogle = async (credential: string) => {
+    setBusy(true)
+    setError('')
+    try { const user = await googleLogin(credential); nav(destination || home(user.role), { replace: true }) }
+    catch (reason) { setError(errorMessage(reason)) }
+    finally { setBusy(false) }
+  }
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try { const user = await login({ email, password }); nav(destination || home(user.role), { replace: true }) }
+    catch (reason) { setError(errorMessage(reason)) }
+    finally { setBusy(false) }
+  }
+  return <AuthCard kicker="BEM-VINDO DE VOLTA" title="Continue a sua jornada." description="Entre na sua conta para aceder &agrave; plataforma.">
+    {error && <Notice>{error}</Notice>}
+    <GoogleAuthButton mode="login" disabled={busy} onCredential={handleGoogle}/>
+    <div className="auth-divider"><span>ou entre com o seu e-mail</span></div>
+    <form className="form-stack" onSubmit={submit}>
+      <label>E-mail<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required/></label>
+      <label>Palavra-passe<PasswordInput autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required/></label>
+      <div className="form-between"><Link to="/recuperar-password">Esqueceu a palavra-passe?</Link><Link to="/registar?verificar=1">Confirmar e-mail</Link></div>
+      <Button disabled={busy}>{busy ? 'A entrar...' : 'Entrar na conta'} <ArrowRight size={15}/></Button>
+    </form>
+    <div className="auth-switch">Ainda n&atilde;o tem conta? <Link to="/registar" state={loc.state}>Criar conta gratuita</Link></div>
+  </AuthCard>
+}
 function AuthCard({ kicker, title, description, children }: { kicker: string; title: string; description?: string; children: ReactNode }) { return <div className="auth-card"><Brand/><div className="auth-heading"><span className="section-kicker">{decode(kicker)}</span><h1>{decode(title)}</h1>{description && <p>{decode(description)}</p>}</div>{children}</div> }
-function Register() { const { register } = useAuth(); const nav = useNavigate(); const loc = useLocation(); const [f, setF] = useState({ firstName: '', lastName: '', email: '', phoneNumber: '', password: '', confirmPassword: '' }); const [terms, setTerms] = useState(false); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const set = (k: keyof typeof f) => (e: import('react').ChangeEvent<HTMLInputElement>) => setF(x => ({ ...x, [k]: e.target.value })); const submit = async (e: FormEvent) => { e.preventDefault(); if (f.password.length < 10 || f.password.length > 72) return setError('A palavra-passe deve ter entre 10 e 72 caracteres.'); if (f.password !== f.confirmPassword) return setError('As palavras-passe n&atilde;o coincidem.'); if (!terms) return setError('Aceite os termos de utiliza&ccedil;&atilde;o.'); setBusy(true); setError(''); try { await register(f); const destination = (loc.state as { from?: string } | null)?.from; nav(destination || '/estudante/dashboard', { replace: true }) } catch (x) { setError(errorMessage(x)) } finally { setBusy(false) } }; return <AuthCard kicker="COMECE AGORA" title="Crie a sua conta." description="O seu pr&oacute;ximo passo na tecnologia come&ccedil;a aqui.">{error && <Notice>{error}</Notice>}<form className="form-stack" onSubmit={submit}><div className="form-row"><label>Nome<input value={f.firstName} onChange={set('firstName')} maxLength={80} required/></label><label>Apelido<input value={f.lastName} onChange={set('lastName')} maxLength={80} required/></label></div><label>E-mail<input type="email" value={f.email} onChange={set('email')} required/></label><label>Telefone <span className="optional">(opcional)</span><input value={f.phoneNumber} onChange={set('phoneNumber')} maxLength={30}/></label><label>Palavra-passe<PasswordInput value={f.password} onChange={set('password')} required/><small>Entre 10 e 72 caracteres.</small></label><label>Confirmar palavra-passe<PasswordInput value={f.confirmPassword} onChange={set('confirmPassword')} required/></label><label className="checkbox-label"><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} required/> <span>Li e aceito os <Link to="/termos-de-utilizacao" onClick={e => e.stopPropagation()}>Termos e Condi&ccedil;&otilde;es</Link></span></label><p className="register-privacy-note">Consulta tamb&eacute;m a <Link to="/politica-de-privacidade">Pol&iacute;tica de Privacidade</Link>.</p><Button disabled={busy || !terms}>{busy ? 'A criar conta...' : 'Criar conta gratuita'} <ArrowRight size={15}/></Button></form><div className="auth-switch">J&aacute; tem conta? <Link to="/login" state={loc.state}>Entrar</Link></div></AuthCard> }
+function Register() {
+  const { register, googleLogin } = useAuth()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const [params] = useSearchParams()
+  const [f, setF] = useState({ firstName: '', lastName: '', email: '', phoneNumber: '', password: '', confirmPassword: '' })
+  const [terms, setTerms] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const destination = (loc.state as { from?: string } | null)?.from
+  const set = (key: keyof typeof f) => (event: import('react').ChangeEvent<HTMLInputElement>) => setF(current => ({ ...current, [key]: event.target.value }))
+  const handleGoogle = async (credential: string) => {
+    if (!terms) { setError('Aceite os termos de utiliza&ccedil;&atilde;o antes de continuar.'); return }
+    setBusy(true)
+    setError('')
+    try { await googleLogin(credential); nav(destination || '/estudante/dashboard', { replace: true }) }
+    catch (reason) { setError(errorMessage(reason)) }
+    finally { setBusy(false) }
+  }
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (f.password.length < 10 || f.password.length > 72) return setError('A palavra-passe deve ter entre 10 e 72 caracteres.')
+    if (f.password !== f.confirmPassword) return setError('As palavras-passe n&atilde;o coincidem.')
+    if (!terms) return setError('Aceite os termos de utiliza&ccedil;&atilde;o.')
+    setBusy(true)
+    setError('')
+    try { await register(f); nav(`/registar?verificar=1&email=${encodeURIComponent(f.email.trim())}`, { state: { from: destination }, replace: true }) }
+    catch (reason) { setError(errorMessage(reason)) }
+    finally { setBusy(false) }
+  }
+  if (params.get('verificar') === '1') return <VerifyEmail/>
+  return <AuthCard kicker="COMECE AGORA" title="Crie a sua conta." description="O seu pr&oacute;ximo passo na tecnologia come&ccedil;a aqui.">
+    {error && <Notice>{error}</Notice>}
+    <GoogleAuthButton mode="register" disabled={busy || !terms} onCredential={handleGoogle}/>
+    <div className="auth-divider"><span>ou registe-se com o seu e-mail</span></div>
+    <form className="form-stack" onSubmit={submit}>
+      <div className="form-row"><label>Nome<input value={f.firstName} onChange={set('firstName')} maxLength={80} required/></label><label>Apelido<input value={f.lastName} onChange={set('lastName')} maxLength={80} required/></label></div>
+      <label>E-mail<input type="email" value={f.email} onChange={set('email')} required/></label>
+      <label>Telefone <span className="optional">(opcional)</span><input value={f.phoneNumber} onChange={set('phoneNumber')} maxLength={30}/></label>
+      <label>Palavra-passe<PasswordInput value={f.password} onChange={set('password')} required/><small>Entre 10 e 72 caracteres.</small></label>
+      <label>Confirmar palavra-passe<PasswordInput value={f.confirmPassword} onChange={set('confirmPassword')} required/></label>
+      <label className="checkbox-label"><input type="checkbox" checked={terms} onChange={event => setTerms(event.target.checked)} required/> <span>Li e aceito os <Link to="/termos-de-utilizacao" onClick={event => event.stopPropagation()}>Termos e Condi&ccedil;&otilde;es</Link></span></label>
+      <p className="register-privacy-note">Consulta tamb&eacute;m a <Link to="/politica-de-privacidade">Pol&iacute;tica de Privacidade</Link>.</p>
+      <Button disabled={busy || !terms}>{busy ? 'A criar conta...' : 'Criar conta gratuita'} <ArrowRight size={15}/></Button>
+    </form>
+    <div className="auth-switch">J&aacute; tem conta? <Link to="/login" state={loc.state}>Entrar</Link></div>
+  </AuthCard>
+}
 function Forgot() {
   const [email, setEmail] = useState('')
   const [done, setDone] = useState(false)
@@ -87,6 +171,50 @@ function Forgot() {
     }
   }
   return <AuthCard kicker="RECUPERA&Ccedil;&Atilde;O DE ACESSO" title="Vamos ajudar." description="Indique o e-mail associado &agrave; sua conta.">{done ? <Notice tone="success">Se existir uma conta associada, receber&aacute; instru&ccedil;&otilde;es para redefinir a palavra-passe.</Notice> : <form className="form-stack" onSubmit={submit}>{error && <Notice>{error}</Notice>}<label>E-mail<input type="email" autoComplete="email" value={email} onChange={event => { setEmail(event.target.value); setError('') }} required/></label><Button type="submit" disabled={busy}>{busy ? 'A enviar...' : <>Enviar instru&ccedil;&otilde;es <ArrowRight size={15}/></>}</Button></form>}<div className="auth-switch"><Link to="/login">Voltar ao in&iacute;cio de sess&atilde;o</Link></div></AuthCard>
+}
+function VerifyEmail() {
+  const [params] = useSearchParams()
+  const loc = useLocation()
+  const nav = useNavigate()
+  const { verifyEmail } = useAuth()
+  const [email, setEmail] = useState(params.get('email') || '')
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const from = (loc.state as { from?: string } | null)?.from
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const user = await verifyEmail({ email: email.trim(), code: code.trim() })
+      nav(from || home(user.role), { replace: true })
+    } catch (reason) { setError(errorMessage(reason)) }
+    finally { setBusy(false) }
+  }
+  const resend = async () => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const result = await authService.resendVerification(email.trim())
+      setNotice(result.message)
+    } catch (reason) { setError(errorMessage(reason)) }
+    finally { setBusy(false) }
+  }
+  return <AuthCard kicker="CONFIRME O SEU E-MAIL" title="Verifique a sua caixa de entrada." description="Introduza o código de seis dígitos que enviámos para o seu e-mail.">
+    {error && <Notice>{error}</Notice>}
+    {notice && <Notice tone="success">{notice}</Notice>}
+    <form className="form-stack" onSubmit={submit}>
+      <label>E-mail<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required/></label>
+      <label>Código de verificação<input className="verification-code-input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" required/></label>
+      <Button disabled={busy || code.length !== 6}>{busy ? 'A verificar...' : 'Confirmar e-mail'} <ArrowRight size={15}/></Button>
+    </form>
+    <button className="resend-verification" type="button" disabled={busy || !email.trim()} onClick={() => void resend()}>N&atilde;o recebeu o c&oacute;digo? Enviar outro</button>
+    <div className="auth-switch"><Link to="/login">Voltar ao in&iacute;cio de sess&atilde;o</Link></div>
+  </AuthCard>
 }
 function Reset() { const [params] = useSearchParams(); const nav = useNavigate(); const [password, setPassword] = useState(''); const [confirmPassword, setConfirm] = useState(''); const [error, setError] = useState(''); const [done, setDone] = useState(false); const submit = async (e: FormEvent) => { e.preventDefault(); if (password.length < 10 || password !== confirmPassword) return setError('Confirme uma palavra-passe v&aacute;lida com pelo menos 10 caracteres.'); try { await authService.reset({ token: params.get('token') || '', password, confirmPassword }); setDone(true); setTimeout(() => nav('/login'), 1500) } catch (x) { setError(errorMessage(x)) } }; return <AuthCard kicker="NOVA PALAVRA-PASSE" title="Defina uma nova palavra-passe.">{done ? <Notice tone="success">Palavra-passe atualizada. A encaminhar...</Notice> : <form className="form-stack" onSubmit={submit}>{error && <Notice>{error}</Notice>}<label>Nova palavra-passe<PasswordInput value={password} onChange={e => setPassword(e.target.value)} required/></label><label>Confirmar palavra-passe<PasswordInput value={confirmPassword} onChange={e => setConfirm(e.target.value)} required/></label><Button>Guardar palavra-passe</Button></form>}</AuthCard> }
 
@@ -153,9 +281,13 @@ function LearningPage() {
   const progress = useQuery({ queryKey: ['learning-progress', enrollment?.id], queryFn: () => learningProgressService.get(enrollment!.id), enabled: !!enrollment?.id })
   const savedLessonId = selected || rememberedLessonId || requestedLessonId
   const validSavedLesson = savedLessonId && lessons.some(x => x.id === savedLessonId) ? savedLessonId : ''
+  const requestedLesson = requestedLessonId && lessons.some(x => x.id === requestedLessonId) ? requestedLessonId : ''
+  const nextIncompleteLesson = lessons.find(x => !progress.data?.completedLessonIds.includes(x.id))
   const lastCompletedLesson = [...lessons].reverse().find(x => progress.data?.completedLessonIds.includes(x.id))
-  const resumeReady = !!validSavedLesson || (enrollmentQ.isFetched && (!enrollment || progress.isFetched))
-  const activeId = validSavedLesson || (resumeReady ? lastCompletedLesson?.id || lessons[0]?.id || '' : '')
+  const resumeReady = !!requestedLesson || (enrollmentQ.isFetched && (!enrollment || progress.isFetched))
+  const rememberedLessonIsIncomplete = validSavedLesson && !progress.data?.completedLessonIds.includes(validSavedLesson)
+  const resumeLessonId = requestedLesson || (rememberedLessonIsIncomplete ? validSavedLesson : '') || nextIncompleteLesson?.id || validSavedLesson || lastCompletedLesson?.id || lessons[0]?.id || ''
+  const activeId = resumeReady ? resumeLessonId : ''
   const lesson = useQuery({ queryKey: ['lesson', activeId], queryFn: () => courseService.lesson(activeId), enabled: !!activeId })
   const questions = useQuery({ queryKey: ['questions', activeId], queryFn: () => questionService.list(activeId), enabled: !!activeId && !!lesson.data })
   const qc = useQueryClient()

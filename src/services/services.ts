@@ -2,8 +2,11 @@ import { api, normalizeStorageDownloadUrl, pageParams, uploadFile } from './api'
 import type { AuthResponse, BlogPost, Comment, Course, CourseStudent, Enrollment, LearningProgress, Lesson, Module, Page, Payment, Question, User } from '../types'
 
 export const authService = {
-  register: async (body: Record<string, unknown>) => (await api.post<AuthResponse>('/auth/register', body)).data,
+  register: async (body: Record<string, unknown>) => (await api.post<{ message: string }>('/auth/register', body)).data,
+  verifyEmail: async (body: { email: string; code: string }) => (await api.post<AuthResponse>('/auth/verify-email', body)).data,
+  resendVerification: async (email: string) => (await api.post<{ message: string }>('/auth/resend-verification', { email })).data,
   login: async (body: { email: string; password: string }) => (await api.post<AuthResponse>('/auth/login', body)).data,
+  googleLogin: async (credential: string) => (await api.post<AuthResponse>('/auth/google', { credential })).data,
   refresh: async () => (await api.post<AuthResponse>('/auth/refresh')).data,
   logout: () => api.post('/auth/logout'),
   me: async () => (await api.get<User>('/auth/me')).data,
