@@ -107,7 +107,7 @@ export function EbookDetailPage() {
 
 export function AdminEbooksPage() {
   const qc = useQueryClient(); const q = useQuery({ queryKey: ['admin-ebooks'], queryFn: async () => (await api.get<Page<Ebook>>('/admin/ebooks')).data })
-  const purchases = useQuery({ queryKey: ['admin-ebook-purchases'], queryFn: async () => (await api.get<Array<{id:string;status:string;amount:number;currency:string;ebook:{title:string};student:{firstName:string;lastName:string};reference?:string;proofKey?:string}>>('/admin/ebook-purchases')).data })
+  const purchases = useQuery({ queryKey: ['admin-ebook-purchases'], queryFn: async () => (await api.get<Array<{id:string;status:string;amount:number;currency:string;ebook:{title:string};student:{firstName:string;lastName:string};reference?:string;payerContact?:string;proofKey?:string}>>('/admin/ebook-purchases')).data })
   const [editing, setEditing] = useState<Ebook | null>(null); const [title,setTitle]=useState(''); const [slug,setSlug]=useState(''); const [description,setDescription]=useState(''); const [amount,setAmount]=useState('0'); const [file,setFile]=useState<File|null>(null); const [coverFile,setCoverFile]=useState<File|null>(null); const [error,setError]=useState('')
   const save = useMutation({
     mutationFn: async () => {
@@ -152,7 +152,7 @@ export function AdminEbooksPage() {
         <h2>Pagamentos de e-books</h2>
         {purchases.data?.filter(x => x.status === 'UNDER_REVIEW').map(x => (
           <div className="resource-row" key={x.id}>
-            <strong>{x.ebook.title} · {x.student.firstName} {x.student.lastName} · {price(x.amount, x.currency)} · {x.reference}</strong>
+            <strong>{x.ebook.title} · {x.student.firstName} {x.student.lastName} · {price(x.amount, x.currency)} · {x.payerContact || x.reference || '--'}</strong>
             <button className="table-action" onClick={() => void openProof(x.id)} disabled={!x.proofKey}>Ver comprovativo</button>
             <button className="table-action" onClick={() => approve.mutate(x.id)}>Aprovar</button>
             <button className="table-action" onClick={() => reject.mutate(x.id)}>Rejeitar</button>
@@ -188,7 +188,7 @@ export function EbookPaymentPage() {
     enabled: !!user && !!book && book.price > 0,
   })
   const [method, setMethod] = useState('MPESA')
-  const [reference, setReference] = useState('')
+  const [payerContact, setPayerContact] = useState('')
   const [proof, setProof] = useState<File | null>(null)
   const [message, setMessage] = useState('')
   const submit = useMutation({
@@ -201,7 +201,7 @@ export function EbookPaymentPage() {
         form.append('file', proof)
         proofFileKey = (await api.post<{ fileKey: string }>('/ebooks/payment-proof', form)).data.fileKey
       }
-      return (await api.post<{ id: string; status: string }>(`/ebook-purchases/${current.id}/payment`, { method, reference, proofFileKey })).data
+      return (await api.post<{ id: string; status: string }>(`/ebook-purchases/${current.id}/payment`, { method, payerContact, proofFileKey })).data
     },
     onSuccess: async result => {
       setMessage(result.status === 'ACTIVE' ? 'E-book pronto para descarregar.' : 'Pagamento enviado para validação.')
@@ -229,13 +229,13 @@ export function EbookPaymentPage() {
               <div className="enrollment-layout ebook-payment-layout">
                 <section className="dash-panel payment-instructions">
                   <h2>Como pagar</h2>
-                  <p>Escolha o método, pague para o número indicado e depois informe o ID da transação que recebeu. O comprovativo é opcional.</p>
+                  <p>Escolha o m?todo, pague para o n?mero indicado e informe o contacto de onde enviou a transfer?ncia. O comprovativo ? opcional.</p>
                   <div className="payment-methods">{['MPESA', 'EMOLA'].map(option => <button type="button" className={method === option ? 'method selected' : 'method'} key={option} onClick={() => setMethod(option)}><span className={`method-logo ${option.toLowerCase()}`}>{option === 'MPESA' ? 'M' : 'e'}</span><span><strong>{option === 'MPESA' ? 'M-Pesa' : 'e-Mola'}</strong><small>Pagamento móvel</small></span>{method === option && <span aria-hidden="true">✓</span>}</button>)}</div>
                   <div className="payment-number-card"><span>NÚMERO PARA PAGAR · {method === 'MPESA' ? 'M-Pesa' : 'e-Mola'}</span><strong>{(method === 'MPESA' ? settings.data?.mpesaNumber : settings.data?.emolaNumber) || 'Número não configurado'}</strong><small>Titular: {settings.data?.accountHolderName || 'Aprenda a Codar'}</small></div><div className="payment-config">{settings.data?.paymentInstructions && <p>{settings.data.paymentInstructions}</p>}{settings.error && <p>{errorMessage(settings.error)}</p>}</div>
-                  <label className="ebook-payment-field">ID da transação após o pagamento<input placeholder="Código recebido após confirmar o pagamento" value={reference} onChange={event => setReference(event.target.value)} required/></label>
+                  <label className="ebook-payment-field">Contacto usado para pagar<input type="tel" inputMode="tel" autoComplete="tel" placeholder="N?mero M-Pesa/e-Mola usado para enviar o pagamento" value={payerContact} onChange={event => setPayerContact(event.target.value)} required maxLength={30}/></label>
                   <label className="ebook-payment-field">Comprovativo <span className="optional">(opcional)</span><input type="file" accept="image/*,application/pdf" onChange={event => setProof(event.target.files?.[0] || null)}/><small>Imagem ou PDF.</small></label>
                   {message && <p className="notice notice-success">{message}</p>}{purchase.error && <p className="notice">{errorMessage(purchase.error)}</p>}{submit.error && <p className="notice">{errorMessage(submit.error)}</p>}
-                  <button className="button button-primary" disabled={!reference.trim() || submit.isPending || purchase.isLoading} onClick={() => submit.mutate()}>{submit.isPending ? 'A enviar...' : 'Submeter para validação'} <ArrowRight size={15}/></button>
+                  <button className="button button-primary" disabled={!payerContact.trim() || submit.isPending || purchase.isLoading} onClick={() => submit.mutate()}>{submit.isPending ? 'A enviar...' : 'Submeter para validação'} <ArrowRight size={15}/></button>
                 </section>
                 <aside className="dash-panel order-summary"><span className="section-kicker">RESUMO</span><h3>{book.title}</h3><div className="summary-row"><span>Tipo</span><strong>E-book digital</strong></div><div className="summary-row"><span>Download</span><strong>Após aprovação</strong></div><div className="summary-total"><span>Total</span><strong>{price(book.price, book.currency)}</strong></div></aside>
               </div>
