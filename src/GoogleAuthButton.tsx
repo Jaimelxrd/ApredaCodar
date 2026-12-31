@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 interface GoogleCredentialResponse { credential?: string }
 interface GoogleAccountsApi {
   initialize: (options: { client_id: string; callback: (response: GoogleCredentialResponse) => void }) => void
-  renderButton: (element: HTMLElement, options: { theme: 'outline'; size: 'large'; text: 'signin_with' | 'signup_with'; shape: 'rectangular'; width: number; locale: string }) => void
+  renderButton: (element: HTMLElement, options: { theme: 'outline'; size: 'large'; text: 'continue_with'; shape: 'rectangular'; logo_alignment: 'left'; width: number; locale: string }) => void
 }
 
 declare global {
@@ -33,7 +33,7 @@ function loadGoogleIdentity() {
   return googleScriptPromise!
 }
 
-export default function GoogleAuthButton({ mode, disabled = false, onCredential }: { mode: 'login' | 'register'; disabled?: boolean; onCredential: (credential: string) => void }) {
+export default function GoogleAuthButton({ disabled = false, onCredential }: { disabled?: boolean; onCredential: (credential: string) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const callback = useRef(onCredential)
   const [error, setError] = useState('')
@@ -56,8 +56,9 @@ export default function GoogleAuthButton({ mode, disabled = false, onCredential 
       window.google.accounts.id.renderButton(element, {
         theme: 'outline',
         size: 'large',
-        text: mode === 'register' ? 'signup_with' : 'signin_with',
+        text: 'continue_with',
         shape: 'rectangular',
+        logo_alignment: 'left',
         width: Math.min(400, Math.max(220, Math.floor(element.getBoundingClientRect().width))),
         locale: 'pt',
       })
@@ -65,7 +66,7 @@ export default function GoogleAuthButton({ mode, disabled = false, onCredential 
       if (active) setError(reason instanceof Error ? reason.message : 'Não foi possível carregar a autenticação do Google.')
     })
     return () => { active = false }
-  }, [clientId, mode])
+  }, [clientId])
 
   if (!clientId) return <p className="google-auth-config" role="status">Configure VITE_GOOGLE_CLIENT_ID para ativar o acesso com Google.</p>
   return <div className={`google-auth${disabled ? ' google-auth-disabled' : ''}`} aria-busy={disabled}>

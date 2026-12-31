@@ -92,7 +92,7 @@ function Login() {
   }
   return <AuthCard kicker="BEM-VINDO DE VOLTA" title="Continue a sua jornada." description="Entre na sua conta para aceder &agrave; plataforma.">
     {error && <Notice>{error}</Notice>}
-    <GoogleAuthButton mode="login" disabled={busy} onCredential={handleGoogle}/>
+    <GoogleAuthButton disabled={busy} onCredential={handleGoogle}/>
     <div className="auth-divider"><span>ou entre com o seu e-mail</span></div>
     <form className="form-stack" onSubmit={submit}>
       <label>E-mail<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required/></label>
@@ -137,7 +137,7 @@ function Register() {
   if (params.get('verificar') === '1') return <VerifyEmail/>
   return <AuthCard kicker="COMECE AGORA" title="Crie a sua conta." description="O seu pr&oacute;ximo passo na tecnologia come&ccedil;a aqui.">
     {error && <Notice>{error}</Notice>}
-    <GoogleAuthButton mode="register" disabled={busy || !terms} onCredential={handleGoogle}/>
+    <GoogleAuthButton disabled={busy || !terms} onCredential={handleGoogle}/>
     <div className="auth-divider"><span>ou registe-se com o seu e-mail</span></div>
     <form className="form-stack" onSubmit={submit}>
       <div className="form-row"><label>Nome<input value={f.firstName} onChange={set('firstName')} maxLength={80} required/></label><label>Apelido<input value={f.lastName} onChange={set('lastName')} maxLength={80} required/></label></div>
