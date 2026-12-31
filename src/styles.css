@@ -672,3 +672,5 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 @media(max-width:740px){.notification-bell{width:32px;height:32px}.notification-popover{position:fixed;top:68px;right:12px}.notification-dismiss{z-index:49}}
 
 .free-enrollment-panel{max-width:620px}.free-enrollment-panel h2{margin:12px 0 8px;color:#f4f8ff;font-size:22px}.free-enrollment-panel>p{margin:0 0 18px;color:#b4c9df;font-size:12px;line-height:1.7}.free-enrollment-panel .notice{margin-bottom:15px}
+
+.mobile-avatar-icon{display:none}@media(max-width:740px){.desktop-avatar-initial{display:none}.mobile-avatar-icon{display:block}}
