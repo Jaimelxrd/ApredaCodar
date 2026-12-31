@@ -1,11 +1,19 @@
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> }
   API_ORIGIN: string
+  VITE_GOOGLE_CLIENT_ID?: string
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const incomingUrl = new URL(request.url)
+
+    if (incomingUrl.pathname === '/runtime-config' && request.method === 'GET') {
+      return Response.json(
+        { googleClientId: env.VITE_GOOGLE_CLIENT_ID || '' },
+        { headers: { 'Cache-Control': 'no-store' } },
+      )
+    }
 
     if (incomingUrl.pathname === '/api/v1' || incomingUrl.pathname.startsWith('/api/v1/')) {
       const upstreamUrl = new URL(`${incomingUrl.pathname}${incomingUrl.search}`, env.API_ORIGIN)

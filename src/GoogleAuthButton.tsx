@@ -37,8 +37,28 @@ export default function GoogleAuthButton({ disabled = false, onCredential }: { d
   const host = useRef<HTMLDivElement>(null)
   const callback = useRef(onCredential)
   const [error, setError] = useState('')
+  const [runtimeClientId, setRuntimeClientId] = useState('')
+  const buildClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || ''
+  const [configurationLoaded, setConfigurationLoaded] = useState(!!buildClientId)
   callback.current = onCredential
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || ''
+  const clientId = buildClientId || runtimeClientId
+
+  useEffect(() => {
+    if (buildClientId) return
+    let active = true
+    void fetch('/runtime-config', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error('Configuração indisponível.')
+        return response.json() as Promise<{ googleClientId?: unknown }>
+      })
+      .then(config => {
+        if (!active) return
+        setRuntimeClientId(typeof config.googleClientId === 'string' ? config.googleClientId.trim() : '')
+        setConfigurationLoaded(true)
+      })
+      .catch(() => { if (active) setConfigurationLoaded(true) })
+    return () => { active = false }
+  }, [buildClientId])
 
   useEffect(() => {
     let active = true
@@ -68,6 +88,7 @@ export default function GoogleAuthButton({ disabled = false, onCredential }: { d
     return () => { active = false }
   }, [clientId])
 
+  if (!configurationLoaded) return <p className="google-auth-config" role="status">A carregar acesso com Google...</p>
   if (!clientId) return <p className="google-auth-config" role="status">Configure VITE_GOOGLE_CLIENT_ID para ativar o acesso com Google.</p>
   return <div className={`google-auth${disabled ? ' google-auth-disabled' : ''}`} aria-busy={disabled}>
     <div ref={host}/>

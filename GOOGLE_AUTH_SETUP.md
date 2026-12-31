@@ -13,6 +13,8 @@ O frontend usa Google Identity Services e envia o Google ID token para `POST /ap
 
 4. Reinicie o Vite e o backend depois de configurar as variáveis.
 
+No Cloudflare Workers, `VITE_GOOGLE_CLIENT_ID` também está em `vars` no `wrangler.jsonc`. O Worker expõe esse valor público em `/runtime-config`, usado quando o Client ID não foi incluído durante o build do Vite. Mantenha o valor do painel Cloudflare e o de `wrangler.jsonc` iguais.
+
 O Client ID é público e pode estar no bundle. Não coloque o Client Secret no frontend. Se a variável do frontend estiver vazia, o formulário informa que a configuração é necessária; se a variável do backend estiver vazia, a API responde com serviço indisponível.
 
 ## Contas existentes
