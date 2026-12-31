@@ -9,6 +9,10 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/v1", "/api/v1/*", "/runtime-config"]
   },
+  "ratelimits": [
+    { "name": "AUTH_RATE_LIMITER", "namespace_id": "846201", "simple": { "limit": 12, "period": 60 } },
+    { "name": "RECOVERY_RATE_LIMITER", "namespace_id": "846202", "simple": { "limit": 4, "period": 60 } }
+  ],
   "vars": {
     "API_ORIGIN": "https://aprendaacodar.onrender.com",
     "VITE_GOOGLE_CLIENT_ID": "1003861456322-k3ujmovpe7smsgt4ilqhcap335qtk9fr.apps.googleusercontent.com"
