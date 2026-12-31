@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, BookOpen, Download, Search } from 'lucide-react'
 import { api, errorMessage, normalizeStorageDownloadUrl, uploadFile } from './services/api'
 import { useAuth } from './state/AuthContext'
+import { adminService } from './services/services'
 
 type Ebook = { id: string; title: string; slug: string; description: string; price: number; currency: string; fileKey?: string; coverImageUrl?: string | null }
 type Page<T> = { content: T[]; totalElements: number }
@@ -52,11 +53,10 @@ export function EbooksPage() {
 }
 
 export function EbookDetailPage() {
-  const { slug = '' } = useParams(); const { user } = useAuth(); const nav = useNavigate(); const qc = useQueryClient()
-  const q = useQuery({ queryKey: ['ebooks'], queryFn: listBooks }); const book = q.data?.content.find(x => x.slug === slug)
+  const { slug = '' } = useParams(); const { user } = useAuth(); const nav = useNavigate()
+  const q = useQuery({ queryKey: ['ebooks'], queryFn: listBooks }); const book = q.data?.content.find(x => x.slug === slug); const location = useLocation()
   const purchaseState = useQuery({ queryKey: ['ebook-purchase', book?.id], queryFn: async () => (await api.get<{id:string;status:string;amount:number;currency:string} | null>(`/ebooks/${book!.id}/purchase`)).data, enabled: !!user && !!book && book.price > 0 })
-  const [reference, setReference] = useState(''); const [method, setMethod] = useState('MPESA'); const [proof, setProof] = useState<File | null>(null); const [message, setMessage] = useState('')
-  const buy = useMutation({ mutationFn: async () => { const purchase = (await api.post<{id:string;status:string}>(`/ebooks/${book!.id}/purchase`)).data; if (purchase.status === 'ACTIVE') return purchase; let proofFileKey: string | undefined; if (proof) { const form = new FormData(); form.append('file', proof); proofFileKey = (await api.post<{fileKey:string}>('/ebooks/payment-proof', form)).data.fileKey } await api.post(`/ebook-purchases/${purchase.id}/payment`, { method, reference, proofFileKey }); return purchase }, onSuccess: result => { setMessage(result.status === 'ACTIVE' ? 'E-book pronto para descarregar.' : 'Pagamento enviado para validação.'); void qc.invalidateQueries({ queryKey: ['ebook-purchase', book?.id] }) } })
+  const [message, setMessage] = useState('')
   const download = async () => { if (!user && book?.price) { nav('/login', { state: { from: location.pathname } }); return } try { const url = normalizeStorageDownloadUrl((await api.get<string>(`/ebooks/${book!.id}/download`)).data); window.open(url, '_blank', 'noopener,noreferrer') } catch (e) { setMessage(errorMessage(e)) } }
   if (q.isLoading) return <div className="container page-space">A carregar...</div>
   if (!book) return <div className="container page-space">E-book não encontrado.</div>
@@ -75,25 +75,15 @@ export function EbookDetailPage() {
             ) : user && purchaseState.data?.status === 'UNDER_REVIEW' ? (
               <p>Pagamento recebido e aguarda validação do admin.</p>
             ) : user ? (
-              <>
-                <p>Pagamento por M-Pesa ou e-Mola, sujeito a validação.</p>
-                <select value={method} onChange={e => setMethod(e.target.value)}>
-                  <option value="MPESA">M-Pesa</option>
-                  <option value="EMOLA">e-Mola</option>
-                </select>
-                <input placeholder="Referência da transação" value={reference} onChange={e => setReference(e.target.value)}/>
-                <input type="file" accept="image/*,application/pdf" onChange={e => setProof(e.target.files?.[0] || null)}/>
-                <button className="button button-primary" disabled={!reference || buy.isPending} onClick={() => buy.mutate()}>
-                  Comprar e enviar pagamento <ArrowRight size={15}/>
-                </button>
-              </>
+              <Link className="button button-primary" to={`/ebooks/${book.slug}/pagamento`}>
+                Comprar e enviar pagamento <ArrowRight size={15}/>
+              </Link>
             ) : (
               <button className="button button-primary" onClick={() => nav('/login', { state: { from: location.pathname } })}>
                 Entrar para comprar
               </button>
             )}
             {message && <p>{message}</p>}
-            {buy.error && <p>{errorMessage(buy.error)}</p>}
           </div>
           <div className="detail-cover">{ebookCover(book, 48)}</div>
         </div>
@@ -180,5 +170,79 @@ export function AdminEbooksPage() {
         ))}
       </section>
     </>
+  )
+}
+
+export function EbookPaymentPage() {
+  const { slug = '' } = useParams()
+  const { user } = useAuth()
+  const location = useLocation()
+  const nav = useNavigate()
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['ebooks'], queryFn: listBooks })
+  const book = q.data?.content.find(item => item.slug === slug)
+  const settings = useQuery({ queryKey: ['public-settings'], queryFn: adminService.settings })
+  const purchase = useQuery({
+    queryKey: ['ebook-purchase', book?.id],
+    queryFn: async () => (await api.get<{ id: string; status: string; amount: number; currency: string } | null>(`/ebooks/${book!.id}/purchase`)).data,
+    enabled: !!user && !!book && book.price > 0,
+  })
+  const [method, setMethod] = useState('MPESA')
+  const [reference, setReference] = useState('')
+  const [proof, setProof] = useState<File | null>(null)
+  const [message, setMessage] = useState('')
+  const submit = useMutation({
+    mutationFn: async () => {
+      const current = (await api.post<{ id: string; status: string }>(`/ebooks/${book!.id}/purchase`)).data
+      if (current.status === 'ACTIVE') return current
+      let proofFileKey: string | undefined
+      if (proof) {
+        const form = new FormData()
+        form.append('file', proof)
+        proofFileKey = (await api.post<{ fileKey: string }>('/ebooks/payment-proof', form)).data.fileKey
+      }
+      return (await api.post<{ id: string; status: string }>(`/ebook-purchases/${current.id}/payment`, { method, reference, proofFileKey })).data
+    },
+    onSuccess: async result => {
+      setMessage(result.status === 'ACTIVE' ? 'E-book pronto para descarregar.' : 'Pagamento enviado para validação.')
+      await qc.invalidateQueries({ queryKey: ['ebook-purchase', book?.id] })
+    },
+  })
+  const download = async () => {
+    try {
+      const url = normalizeStorageDownloadUrl((await api.get<string>(`/ebooks/${book!.id}/download`)).data)
+      window.open(url, '_blank', 'noopener,noreferrer')
+    } catch (error) { setMessage(errorMessage(error)) }
+  }
+
+  if (q.isLoading) return <div className="container page-space">A carregar...</div>
+  if (!book) return <div className="container page-space">E-book não encontrado.</div>
+  if (book.price <= 0) return <div className="page-wrap"><div className="container"><Link className="back-link" to={`/ebooks/${slug}`}><ArrowLeft size={15}/> Voltar ao e-book</Link><section className="dash-panel free-enrollment-panel"><h2>Este e-book é grátis</h2><p>Não precisa de pagamento. Pode descarregar o e-book na página do produto.</p><Link className="button button-primary" to={`/ebooks/${slug}`}>Ver e-book <ArrowRight size={15}/></Link></section></div></div>
+  return (
+    <div className="page-wrap">
+      <div className="container">
+        <Link className="back-link" to={`/ebooks/${slug}`}><ArrowLeft size={15}/> Voltar ao e-book</Link>
+        {!user ? <section className="dash-panel payment-form-panel"><h2>Entre para continuar</h2><p>Precisa de uma conta para comprar este e-book.</p><button className="button button-primary" onClick={() => nav('/login', { state: { from: location.pathname } })}>Entrar para pagar <ArrowRight size={15}/></button></section> : (
+          <>
+            <div className="ebook-payment-heading"><span className="section-kicker">PAGAMENTO DE E-BOOK</span><h1>{book.title}</h1><p>Envie os dados do pagamento para análise. O download fica disponível depois da aprovação.</p></div>
+            {purchase.data?.status === 'ACTIVE' ? <section className="dash-panel payment-form-panel"><h2>Pagamento aprovado</h2><p>O seu e-book está pronto para descarregar.</p><button className="button button-primary" onClick={() => void download()}><Download size={16}/> Descarregar e-book</button></section> : purchase.data?.status === 'UNDER_REVIEW' ? <section className="dash-panel payment-form-panel"><h2>Pagamento em validação</h2><p>Recebemos o pagamento. O download será liberado assim que o administrador o aprovar.</p></section> : (
+              <div className="enrollment-layout ebook-payment-layout">
+                <section className="dash-panel payment-instructions">
+                  <h2>Como pagar</h2>
+                  <p>Use um dos métodos abaixo e indique a referência da transação. O comprovativo é opcional.</p>
+                  <div className="payment-methods">{['MPESA', 'EMOLA'].map(option => <button type="button" className={method === option ? 'method selected' : 'method'} key={option} onClick={() => setMethod(option)}><span className={`method-logo ${option.toLowerCase()}`}>{option === 'MPESA' ? 'M' : 'e'}</span><span><strong>{option === 'MPESA' ? 'M-Pesa' : 'e-Mola'}</strong><small>Pagamento móvel</small></span>{method === option && <span aria-hidden="true">✓</span>}</button>)}</div>
+                  <div className="payment-config"><strong>{settings.data?.accountHolderName || 'Aprenda a Codar'}</strong><p>M-Pesa: {settings.data?.mpesaNumber || '--'} | e-Mola: {settings.data?.emolaNumber || '--'}</p>{settings.data?.paymentInstructions && <p>{settings.data.paymentInstructions}</p>}{settings.error && <p>{errorMessage(settings.error)}</p>}</div>
+                  <label className="ebook-payment-field">Identificador da transação<input value={reference} onChange={event => setReference(event.target.value)} required/></label>
+                  <label className="ebook-payment-field">Comprovativo <span className="optional">(opcional)</span><input type="file" accept="image/*,application/pdf" onChange={event => setProof(event.target.files?.[0] || null)}/><small>Imagem ou PDF.</small></label>
+                  {message && <p className="notice notice-success">{message}</p>}{purchase.error && <p className="notice">{errorMessage(purchase.error)}</p>}{submit.error && <p className="notice">{errorMessage(submit.error)}</p>}
+                  <button className="button button-primary" disabled={!reference.trim() || submit.isPending || purchase.isLoading} onClick={() => submit.mutate()}>{submit.isPending ? 'A enviar...' : 'Submeter para validação'} <ArrowRight size={15}/></button>
+                </section>
+                <aside className="dash-panel order-summary"><span className="section-kicker">RESUMO</span><h3>{book.title}</h3><div className="summary-row"><span>Tipo</span><strong>E-book digital</strong></div><div className="summary-row"><span>Download</span><strong>Após aprovação</strong></div><div className="summary-total"><span>Total</span><strong>{price(book.price, book.currency)}</strong></div></aside>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   )
 }
