@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, Globe2, Mail, PhoneCall } from 'lucide-react'
+import PaymentSupportFaq from './PaymentSupportFaq'
 
 const photos = [
   { src: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=850&q=85', alt: 'Equipa a colaborar com computadores', className: 'contact-photo contact-photo-main' },
@@ -51,5 +52,6 @@ export default function ContactPage() {
         </div>
       </div>
     </section>
+    <PaymentSupportFaq/>
   </div>
 }

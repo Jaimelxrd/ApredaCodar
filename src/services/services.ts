@@ -1,5 +1,5 @@
 import { api, normalizeStorageDownloadUrl, pageParams, uploadFile } from './api'
-import type { AuthResponse, BlogPost, Comment, Course, CourseStudent, Enrollment, LearningProgress, Lesson, Module, Page, Payment, Question, User, UserNotification } from '../types'
+import type { AuthResponse, BlogPost, Comment, Course, CourseCertificate, CourseStudent, Enrollment, FinalExamAdmin, FinalExamAttempt, FinalExamResult, LearningProgress, Lesson, Module, Page, Payment, Question, StudentFinalExam, User, UserNotification } from '../types'
 
 export const authService = {
   register: async (body: Record<string, unknown>) => (await api.post<{ message: string }>('/auth/register', body, { timeout: 30000 })).data,
@@ -59,4 +59,14 @@ export const notificationService = {
   unreadCount: async () => (await api.get<{ count: number }>('/notifications/me/unread-count')).data.count,
   markRead: (id: string) => api.patch(`/notifications/${id}/read`),
   markAllRead: () => api.patch('/notifications/me/read-all'),
+}
+
+export const finalExamService = {
+  teacherExam: async (courseId: string) => (await api.get<FinalExamAdmin>(`/teacher/courses/${courseId}/final-exam`)).data,
+  saveTeacherExam: async (courseId: string, body: { durationMinutes: number; questions: Array<{ prompt: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: string }> }) => (await api.put<FinalExamAdmin>(`/teacher/courses/${courseId}/final-exam`, body)).data,
+  studentExam: async (enrollmentId: string) => (await api.get<StudentFinalExam>(`/enrollments/${enrollmentId}/final-exam`)).data,
+  start: async (enrollmentId: string) => (await api.post<FinalExamAttempt>(`/enrollments/${enrollmentId}/final-exam/attempts`)).data,
+  submit: async (enrollmentId: string, attemptId: string, answers: Array<{ questionId: string; option: string }>) => (await api.post<FinalExamResult>(`/enrollments/${enrollmentId}/final-exam/attempts/${attemptId}/submit`, { answers })).data,
+  certificate: async (enrollmentId: string) => (await api.get<CourseCertificate>(`/enrollments/${enrollmentId}/certificate`)).data,
+  verify: async (code: string) => (await api.get<CourseCertificate>(`/public/certificates/${encodeURIComponent(code)}`)).data,
 }

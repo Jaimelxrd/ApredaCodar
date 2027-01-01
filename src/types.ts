@@ -24,3 +24,10 @@ export interface Reply { id: string; authorId: string; authorName: string; conte
 export interface AuditLog { id: string; actorId: string; action: string; entityType: string; entityId: string; details: Record<string, unknown>; createdAt: string }
 
 export interface UserNotification { id: string; type: string; title: string; message: string; link?: string; createdAt: string; readAt?: string }
+
+export interface FinalExamQuestion { id?: string; prompt: string; options: string[]; correctOption?: string }
+export interface FinalExamAdmin { id?: string | null; courseId: string; courseTitle: string; durationMinutes: number; questions: FinalExamQuestion[]; locked: boolean }
+export interface FinalExamAttempt { id: string; attemptNumber: number; startedAt: string; endsAt: string; submittedAt?: string; score?: number; passed: boolean }
+export interface StudentFinalExam { examId?: string | null; courseTitle: string; durationMinutes: number; attemptsUsed: number; attemptsRemaining: number; lessonsCompleted: number; lessonsTotal: number; passed: boolean; currentAttempt?: FinalExamAttempt | null; lastAttempt?: FinalExamAttempt | null; questions: FinalExamQuestion[] }
+export interface FinalExamResult { attemptId: string; attemptNumber: number; score: number; passed: boolean; attemptsRemaining: number; timeExpired: boolean; certificateCode?: string | null }
+export interface CourseCertificate { verificationCode: string; studentName: string; courseTitle: string; score: number; issuedAt: string; valid: boolean }

@@ -5,8 +5,9 @@ import { ArrowLeft, ArrowRight, BookOpen, Download, Search } from 'lucide-react'
 import { api, errorMessage, normalizeStorageDownloadUrl, uploadFile } from './services/api'
 import { useAuth } from './state/AuthContext'
 import { adminService } from './services/services'
+import PaymentSupportFaq from './PaymentSupportFaq'
 
-type Ebook = { id: string; title: string; slug: string; description: string; price: number; currency: string; fileKey?: string; coverImageUrl?: string | null }
+type Ebook = { id: string; title: string; slug: string; description: string; price: number; currency: string; fileKey?: string; coverImageUrl?: string | null; previewUrl?: string | null }
 type Page<T> = { content: T[]; totalElements: number }
 const price = (value: number, currency = 'MZN') => value <= 0 ? 'Grátis' : new Intl.NumberFormat('pt-MZ', { style: 'currency', currency }).format(value)
 const excerpt = (value: string, limit = 120) => value.length > limit ? `${value.slice(0, limit).trimEnd()}…` : value
@@ -47,6 +48,7 @@ export function EbooksPage() {
           </div>
         )}
         {!rows.length && !q.isLoading && <p>Nenhum e-book encontrado.</p>}
+        <PaymentSupportFaq/>
       </div>
     </div>
   )
@@ -69,6 +71,7 @@ export function EbookDetailPage() {
             <span className="section-kicker">E-BOOK</span>
             <h1>{book.title}</h1>
             <p>{book.description}</p>
+            {book.previewUrl && <a className="button button-outline ebook-preview-link" href={book.previewUrl} target="_blank" rel="noreferrer"><BookOpen size={16}/> Ver amostra gratuita (PDF)</a>}
             <div className="detail-price"><strong>{price(book.price, book.currency)}</strong></div>
             {book.price <= 0 || purchaseState.data?.status === 'ACTIVE' ? (
               <button className="button button-primary" onClick={() => void download()}><Download size={16}/> Descarregar</button>
@@ -108,18 +111,20 @@ export function EbookDetailPage() {
 export function AdminEbooksPage() {
   const qc = useQueryClient(); const q = useQuery({ queryKey: ['admin-ebooks'], queryFn: async () => (await api.get<Page<Ebook>>('/admin/ebooks')).data })
   const purchases = useQuery({ queryKey: ['admin-ebook-purchases'], queryFn: async () => (await api.get<Array<{id:string;status:string;amount:number;currency:string;ebook:{title:string};student:{firstName:string;lastName:string};reference?:string;payerContact?:string;proofKey?:string}>>('/admin/ebook-purchases')).data })
-  const [editing, setEditing] = useState<Ebook | null>(null); const [title,setTitle]=useState(''); const [slug,setSlug]=useState(''); const [description,setDescription]=useState(''); const [amount,setAmount]=useState('0'); const [file,setFile]=useState<File|null>(null); const [coverFile,setCoverFile]=useState<File|null>(null); const [error,setError]=useState('')
+  const [editing, setEditing] = useState<Ebook | null>(null); const [title,setTitle]=useState(''); const [slug,setSlug]=useState(''); const [description,setDescription]=useState(''); const [amount,setAmount]=useState('0'); const [file,setFile]=useState<File|null>(null); const [coverFile,setCoverFile]=useState<File|null>(null); const [previewFile,setPreviewFile]=useState<File|null>(null); const [error,setError]=useState('')
   const save = useMutation({
     mutationFn: async () => {
       let fileKey = editing?.fileKey
       if (file) fileKey = (await uploadFile('/admin/ebooks/upload', file)).fileKey
       let coverImageKey: string | undefined
       if (coverFile) coverImageKey = (await uploadFile('/admin/ebooks/cover-upload', coverFile)).fileKey
-      const body = { title, slug, description, price: Number(amount), fileKey, coverImageKey }
+      let previewFileKey: string | undefined
+      if (previewFile) previewFileKey = (await uploadFile('/admin/ebooks/preview-upload', previewFile)).fileKey
+      const body = { title, slug, description, price: Number(amount), fileKey, coverImageKey, previewFileKey }
       return editing ? api.put(`/admin/ebooks/${editing.id}`, body) : api.post('/admin/ebooks', body)
     },
     onSuccess: () => {
-      setEditing(null); setTitle(''); setSlug(''); setDescription(''); setAmount('0'); setFile(null); setCoverFile(null)
+      setEditing(null); setTitle(''); setSlug(''); setDescription(''); setAmount('0'); setFile(null); setCoverFile(null); setPreviewFile(null)
       void qc.invalidateQueries({ queryKey: ['admin-ebooks'] }); void qc.invalidateQueries({ queryKey: ['ebooks'] })
     },
   })
@@ -143,6 +148,8 @@ export function AdminEbooksPage() {
           <label>Imagem da capa (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setCoverFile(e.target.files?.[0] || null)}/></label>
           {editing?.coverImageUrl && <img className="ebook-admin-cover" src={editing.coverImageUrl} alt={`Capa de ${editing.title}`}/>}
           <label>Ficheiro PDF<input type="file" accept="application/pdf" onChange={e => setFile(e.target.files?.[0] || null)} required={!editing}/></label>
+          <label>Amostra gratuita (PDF curto)<input type="file" accept="application/pdf" onChange={e => setPreviewFile(e.target.files?.[0] || null)} required={!editing?.previewUrl}/><small>Envie algumas páginas ou um excerto para o visitante conhecer o conteúdo. A amostra fica disponível antes da compra.</small></label>
+          {editing?.previewUrl && <a className="under-link" href={editing.previewUrl} target="_blank" rel="noreferrer">Abrir amostra atual</a>}
           <button className="button button-primary" disabled={save.isPending}>Guardar</button>
           {error && <p>{error}</p>}
           {save.error && <p>{errorMessage(save.error)}</p>}
@@ -164,7 +171,7 @@ export function AdminEbooksPage() {
         {q.data?.content.map(b => (
           <div className="resource-row" key={b.id}>
             <strong>{b.title} · {price(b.price, b.currency)}</strong>
-            <button className="table-action" onClick={() => { setEditing(b); setTitle(b.title); setSlug(b.slug); setDescription(b.description); setAmount(String(b.price)); setFile(null); setCoverFile(null) }}>Editar</button>
+            <button className="table-action" onClick={() => { setEditing(b); setTitle(b.title); setSlug(b.slug); setDescription(b.description); setAmount(String(b.price)); setFile(null); setCoverFile(null); setPreviewFile(null) }}>Editar</button>
             <button className="table-action" onClick={() => remove.mutate(b.id)}>Eliminar</button>
           </div>
         ))}
@@ -242,6 +249,7 @@ export function EbookPaymentPage() {
                 <aside className="dash-panel order-summary"><span className="section-kicker">RESUMO</span><h3>{book.title}</h3><div className="summary-row"><span>Tipo</span><strong>E-book digital</strong></div><div className="summary-row"><span>Download</span><strong>Após aprovação</strong></div><div className="summary-total"><span>Total</span><strong>{price(book.price, book.currency)}</strong></div></aside>
               </div>
             )}
+            <PaymentSupportFaq/>
           </>
         )}
       </div>
