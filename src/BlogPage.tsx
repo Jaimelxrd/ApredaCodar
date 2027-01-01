@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { blogService } from './services/services'
 import { errorMessage } from './services/api'
 import type { BlogPost } from './types'
+import { ContentLabelBadges } from './ContentLabels'
 
 const features = [
   { title: 'Programação', text: 'Transforma ideias em soluções através do código.', image: 'photo-1515879218367-8466d910aaa4', alt: 'Código de programação num ecrã' },
@@ -40,5 +41,5 @@ export default function BlogPage() {
   </div>
 }
 
-function BlogCard({ post }: { post: BlogPost }) { return <article className="blog-card"><Link className="blog-image" to={`/blog/${post.slug}`} style={post.coverImageUrl ? { backgroundImage: `url('${post.coverImageUrl}')` } : undefined}><FileText size={34}/></Link><div className="blog-card-body"><div className="blog-date">{formatDate(post.publishedAt)}</div><Link to={`/blog/${post.slug}`}><h2>{post.title}</h2></Link><p>{post.excerpt}</p><Link className="under-link" to={`/blog/${post.slug}`}>Ler artigo <ArrowRight size={14}/></Link></div></article> }
+function BlogCard({ post }: { post: BlogPost }) { return <article className="blog-card"><Link className="blog-image" to={`/blog/${post.slug}`} style={post.coverImageUrl ? { backgroundImage: `url('${post.coverImageUrl}')` } : undefined}><FileText size={34}/></Link><div className="blog-card-body"><div className="blog-date">{formatDate(post.publishedAt)}</div><ContentLabelBadges labels={post.labels}/><Link to={`/blog/${post.slug}`}><h2>{post.title}</h2></Link><p>{post.excerpt}</p><Link className="under-link" to={`/blog/${post.slug}`}>Ler artigo <ArrowRight size={14}/></Link></div></article> }
 function Pager({ page, total, onChange }: { page: number; total: number; onChange: (page: number) => void }) { return <div className="pager"><button disabled={page <= 0} onClick={() => onChange(page - 1)} aria-label="Página anterior"><ChevronLeft size={17}/></button><span>{page + 1} / {Math.max(total, 1)}</span><button disabled={page + 1 >= total} onClick={() => onChange(page + 1)} aria-label="Página seguinte"><ChevronRight size={17}/></button></div> }
